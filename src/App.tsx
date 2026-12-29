@@ -1,6 +1,7 @@
 import { Activity, BookOpen, Brain, Home, Info } from 'lucide-react';
 import { AboutPage } from './components/AboutPage';
 import { AnatomyLibrary } from './components/AnatomyLibrary';
+import { AxiomCompanion } from './components/AxiomCompanion';
 import { ExplorerWorkspace } from './components/ExplorerWorkspace';
 import { LandingHome } from './components/LandingHome';
 import { useVitalisStore } from './store/useVitalisStore';
@@ -17,6 +18,12 @@ const NAV_ITEMS: Array<{ id: VitalisRoute; label: string; icon: typeof Home }> =
 export function App() {
   const route = useVitalisStore((s) => s.route);
   const setRoute = useVitalisStore((s) => s.setRoute);
+  const cardioScope = useVitalisStore((s) => s.cardioScope);
+  const neuroScope = useVitalisStore((s) => s.neuroScope);
+  const inspectionMode = useVitalisStore((s) => s.inspectionMode);
+  const selectedMesh = useVitalisStore((s) => s.selectedMesh);
+  const selectedRegistryId = useVitalisStore((s) => s.selectedRegistryId);
+  const circulationPlaying = useVitalisStore((s) => s.circulationPlaying);
 
   return (
     <div className="flex h-full w-full flex-col bg-[#03060a] text-[#e8f0f6]">
@@ -72,6 +79,31 @@ export function App() {
         {route === 'library' && <AnatomyLibrary />}
         {route === 'about' && <AboutPage />}
       </main>
+      <AxiomCompanion
+        projectName="PROJECT VITALIS"
+        accentHex="#38bdf8"
+        positionClass={
+          route === 'cardio' || route === 'neuro'
+            ? 'bottom-16 right-4 lg:bottom-16 lg:right-[332px]'
+            : 'bottom-5 right-5'
+        }
+        quickPrompts={['Where am I?', 'Pulmonary vs Systemic', 'Circle of Willis']}
+        getLiveContext={() => {
+          const scope = route === 'cardio' ? cardioScope : route === 'neuro' ? neuroScope : route;
+          const sel = selectedMesh?.displayName ?? selectedRegistryId ?? 'none';
+          return `Route=${route}, Scope=${scope}, Mode=${inspectionMode}, Selected=${sel}, Circulation=${circulationPlaying ? 'PLAYING' : 'PAUSED'}`;
+        }}
+        localAnswer={(q, ctx) => {
+          const l = q.toLowerCase();
+          if (l.includes('pulmonary') || l.includes('systemic') || l.includes('flow')) {
+            return `**Pulmonary Circuit (blue):** Right Atrium → Tricuspid Valve → Right Ventricle → Pulmonary Valve → Pulmonary Trunk/Arteries → Lung Capillaries (conceptual) → Pulmonary Veins → Left Atrium.\n\n**Systemic Circuit (red):** Left Atrium → Mitral Valve → Left Ventricle → Aortic Valve → Aorta → Body Capillaries (conceptual) → SVC/IVC → Right Atrium.`;
+          }
+          if (l.includes('willis') || l.includes('circle')) {
+            return `The **Circle of Willis** links the anterior circulation (internal carotids → ACA/MCA + ACom) and posterior circulation (vertebrals → basilar → PCA + PCom) around the base of the brain for collateral perfusion.`;
+          }
+          return `Synced to **PROJECT VITALIS** (${ctx}). Real Z-Anatomy / BodyParts3D meshes; unsegmented textbook structures are flagged **Reference Only**. Educational only, non-diagnostic.`;
+        }}
+      />
     </div>
   );
 }
