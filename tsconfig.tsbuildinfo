@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/components/AboutPage.tsx","./src/components/AnatomyLibrary.tsx","./src/components/ExplorerWorkspace.tsx","./src/components/LandingHome.tsx","./src/components/three/VitalisViewport3D.tsx","./src/data/anatomyRegistry.ts","./src/data/meshClassifier.ts","./src/store/useVitalisStore.ts","./src/types/vitalis.ts"],"version":"5.8.3"}
